@@ -889,15 +889,15 @@ pmd_t *mm_find_pmd(struct mm_struct *mm, unsigned long address)
 	pmd_t *pmd = NULL;
 
 	pgd = pgd_offset(mm, address);
-	if (!pgd_present(*pgd) || pgd_leaf(*pgd))
+	if (!pgd_present(pgdp_get(pgd)) || pgd_leaf(pgdp_get(pgd)))
 		goto out;
 
 	p4d = p4d_offset(pgd, address);
-	if (!p4d_present(*p4d) || p4d_leaf(*p4d))
+	if (!p4d_present(p4dp_get(p4d)) || p4d_leaf(p4dp_get(p4d)))
 		goto out;
 
 	pud = pud_offset(p4d, address);
-	if (!pud_present(*pud) || pud_leaf(*pud))
+	if (!pud_present(pudp_get(pud)) || pud_leaf(pudp_get(pud)))
 		goto out;
 
 	pmd = pmd_offset(pud, address);
