@@ -251,7 +251,7 @@ again:
 		page_folio(migrate->fault_page) : NULL;
 
 	/* [start, addr) is collected if we get here after splitting a folio */
-	if (pmd_trans_huge(*pmdp) || !pmd_present(*pmdp)) {
+	if (pmd_trans_huge(pmdp_get(pmdp)) || !pmd_present(pmdp_get(pmdp))) {
 		int ret = migrate_vma_collect_huge_pmd(pmdp, addr, end, walk, fault_folio);
 
 		if (ret == -EAGAIN)
@@ -917,12 +917,12 @@ static int migrate_vma_insert_huge_pmd_page(struct migrate_vma *migrate,
 	if (userfaultfd_missing(vma))
 		goto unlock_abort;
 
-	if (is_huge_zero_pmd(*pmdp)) {
+	if (is_huge_zero_pmd(pmdp_get(pmdp))) {
 		/* The uffd bit can have been set since the collection. */
-		if (userfaultfd_huge_pmd_protected(vma, *pmdp))
+		if (userfaultfd_huge_pmd_protected(vma, pmdp_get(pmdp)))
 			goto unlock_abort;
 		flush = true;
-	} else if (!pmd_none(*pmdp)) {
+	} else if (!pmd_none(pmdp_get(pmdp))) {
 		goto unlock_abort;
 	}
 
@@ -1062,12 +1062,12 @@ static void migrate_vma_insert_page(struct migrate_vma *migrate,
 		return;
 	}
 
-	if (!pmd_none(*pmdp)) {
-		if (pmd_trans_huge(*pmdp)) {
-			if (!is_huge_zero_pmd(*pmdp))
+	if (!pmd_none(pmdp_get(pmdp))) {
+		if (pmd_trans_huge(pmdp_get(pmdp))) {
+			if (!is_huge_zero_pmd(pmdp_get(pmdp)))
 				goto abort;
 			split_huge_pmd(vma, pmdp, addr);
-		} else if (pmd_leaf(*pmdp))
+		} else if (pmd_leaf(pmdp_get(pmdp)))
 			goto abort;
 	}
 
