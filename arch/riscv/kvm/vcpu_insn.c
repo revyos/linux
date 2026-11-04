@@ -363,6 +363,7 @@ int kvm_riscv_vcpu_virtual_insn(struct kvm_vcpu *vcpu, struct kvm_run *run,
  *
  * @vcpu: The VCPU pointer
  * @run:  The VCPU run struct containing the mmio data
+ * @trap: The VCPU trap context of this fault
  * @fault_addr: Guest physical address to load
  * @htinst: Transformed encoding of the load instruction
  *
@@ -371,7 +372,7 @@ int kvm_riscv_vcpu_virtual_insn(struct kvm_vcpu *vcpu, struct kvm_run *run,
  * Returns < 0 to report failure and exit run-loop
  */
 int kvm_riscv_vcpu_mmio_load(struct kvm_vcpu *vcpu, struct kvm_run *run,
-			     gpa_t fault_addr,
+			     struct kvm_cpu_trap *trap, gpa_t fault_addr,
 			     unsigned long htinst)
 {
 	u8 data_buf[8];
@@ -450,9 +451,22 @@ int kvm_riscv_vcpu_mmio_load(struct kvm_vcpu *vcpu, struct kvm_run *run,
 		return -EOPNOTSUPP;
 	}
 
-	/* Fault address should be aligned to length of MMIO */
-	if (fault_addr & (len - 1))
-		return -EIO;
+	if (fault_addr & (len - 1)) {
+		/*
+		 * As-per the RISC-V privileged spec, non-idempotent regions might not
+		 * support misaligned access. If it's not supported, misaligned access
+		 * should raise access-fault exception rather than misaligned exceptions.
+		 *
+		 * Re-direct misaligned MMIO as an access fault.
+		 */
+		utrap.scause = EXC_LOAD_ACCESS;
+		utrap.stval = trap->stval;
+		utrap.sepc = trap->sepc;
+		utrap.htval = trap->htval;
+		utrap.htinst = trap->htinst;
+		kvm_riscv_vcpu_trap_redirect(vcpu, &utrap);
+		return 1;
+	}
 
 	/* Save instruction decode info */
 	vcpu->arch.mmio_decode.insn = insn;
@@ -487,6 +501,7 @@ int kvm_riscv_vcpu_mmio_load(struct kvm_vcpu *vcpu, struct kvm_run *run,
  *
  * @vcpu: The VCPU pointer
  * @run:  The VCPU run struct containing the mmio data
+ * @trap: The VCPU trap context of this fault
  * @fault_addr: Guest physical address to store
  * @htinst: Transformed encoding of the store instruction
  *
@@ -495,7 +510,7 @@ int kvm_riscv_vcpu_mmio_load(struct kvm_vcpu *vcpu, struct kvm_run *run,
  * Returns < 0 to report failure and exit run-loop
  */
 int kvm_riscv_vcpu_mmio_store(struct kvm_vcpu *vcpu, struct kvm_run *run,
-			      gpa_t fault_addr,
+			      struct kvm_cpu_trap *trap, gpa_t fault_addr,
 			      unsigned long htinst)
 {
 	u8 data8;
@@ -567,9 +582,16 @@ int kvm_riscv_vcpu_mmio_store(struct kvm_vcpu *vcpu, struct kvm_run *run,
 		return -EOPNOTSUPP;
 	}
 
-	/* Fault address should be aligned to length of MMIO */
-	if (fault_addr & (len - 1))
-		return -EIO;
+	if (fault_addr & (len - 1)) {
+		/* See comments in kvm_riscv_vcpu_mmio_load() */
+		utrap.scause = EXC_STORE_ACCESS;
+		utrap.stval = trap->stval;
+		utrap.sepc = trap->sepc;
+		utrap.htval = trap->htval;
+		utrap.htinst = trap->htinst;
+		kvm_riscv_vcpu_trap_redirect(vcpu, &utrap);
+		return 1;
+	}
 
 	/* Save instruction decode info */
 	vcpu->arch.mmio_decode.insn = insn;
