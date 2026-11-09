@@ -73,6 +73,7 @@ Hardware Monitoring Kernel Drivers
    drivetemp
    ds1621
    e50sn12051
+   eic7700-fan
    emc1403
    emc1812
    emc2103
