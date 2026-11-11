@@ -245,7 +245,7 @@ static int test__checkevent_breakpoint(struct evlist *evlist)
 	TEST_ASSERT_VAL("wrong config", test_config(evsel, 0));
 	TEST_ASSERT_VAL("wrong bp_type", (HW_BREAKPOINT_R | HW_BREAKPOINT_W) ==
 					 evsel->core.attr.bp_type);
-	TEST_ASSERT_VAL("wrong bp_len", HW_BREAKPOINT_LEN_4 ==
+	TEST_ASSERT_VAL("wrong bp_len", default_data_breakpoint_len() ==
 					evsel->core.attr.bp_len);
 	return TEST_OK;
 }
@@ -274,7 +274,7 @@ static int test__checkevent_breakpoint_r(struct evlist *evlist)
 	TEST_ASSERT_VAL("wrong bp_type",
 			HW_BREAKPOINT_R == evsel->core.attr.bp_type);
 	TEST_ASSERT_VAL("wrong bp_len",
-			HW_BREAKPOINT_LEN_4 == evsel->core.attr.bp_len);
+			default_data_breakpoint_len() == evsel->core.attr.bp_len);
 	return TEST_OK;
 }
 
@@ -289,11 +289,11 @@ static int test__checkevent_breakpoint_w(struct evlist *evlist)
 	TEST_ASSERT_VAL("wrong bp_type",
 			HW_BREAKPOINT_W == evsel->core.attr.bp_type);
 	TEST_ASSERT_VAL("wrong bp_len",
-			HW_BREAKPOINT_LEN_4 == evsel->core.attr.bp_len);
+			default_data_breakpoint_len() == evsel->core.attr.bp_len);
 	return TEST_OK;
 }
 
-static int test__checkevent_breakpoint_rw(struct evlist *evlist)
+static int check_breakpoint_rw(struct evlist *evlist, u64 len)
 {
 	struct evsel *evsel = evlist__first(evlist);
 
@@ -304,8 +304,13 @@ static int test__checkevent_breakpoint_rw(struct evlist *evlist)
 	TEST_ASSERT_VAL("wrong bp_type",
 		(HW_BREAKPOINT_R|HW_BREAKPOINT_W) == evsel->core.attr.bp_type);
 	TEST_ASSERT_VAL("wrong bp_len",
-			HW_BREAKPOINT_LEN_4 == evsel->core.attr.bp_len);
+			len == evsel->core.attr.bp_len);
 	return TEST_OK;
+}
+
+static int test__checkevent_breakpoint_rw(struct evlist *evlist)
+{
+	return check_breakpoint_rw(evlist, default_data_breakpoint_len());
 }
 
 static int test__checkevent_tracepoint_modifier(struct evlist *evlist)
@@ -1662,7 +1667,7 @@ test__checkevent_breakpoint_len_rw_modifier(struct evlist *evlist)
 	TEST_ASSERT_VAL("wrong exclude_hv", evsel->core.attr.exclude_hv);
 	TEST_ASSERT_VAL("wrong precise_ip", !evsel->core.attr.precise_ip);
 
-	return test__checkevent_breakpoint_rw(evlist);
+	return check_breakpoint_rw(evlist, HW_BREAKPOINT_LEN_4);
 }
 
 static int test__checkevent_precise_max_modifier(struct evlist *evlist)
