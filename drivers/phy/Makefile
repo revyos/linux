@@ -54,5 +54,6 @@ obj-$(CONFIG_GENERIC_PHY)		+= airoha/	\
 					   starfive/	\
 					   sunplus/	\
 					   tegra/	\
+					   thead/	\
 					   ti/		\
 					   xilinx/
