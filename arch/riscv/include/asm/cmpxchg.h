@@ -9,6 +9,7 @@
 #include <linux/bug.h>
 
 #include <asm/barrier.h>
+#include <asm/errata_list.h>
 #include <asm/fence.h>
 
 #define __arch_xchg_masked(prepend, append, r, p, n)			\
@@ -21,6 +22,7 @@
 	ulong __retx;							\
 	ulong __rc;							\
 									\
+	lrsc_backoff_guard(__ptr32b);					\
 	__asm__ __volatile__ (						\
 	       prepend							\
 	       "0:	lr.w %0, %2\n"					\
@@ -114,6 +116,7 @@
 	ulong __retx;							\
 	ulong __rc;							\
 									\
+	lrsc_backoff_guard(__ptr32b);					\
 	__asm__ __volatile__ (						\
 		prepend							\
 		"0:	lr.w %0, %2\n"					\
@@ -137,6 +140,7 @@
 ({									\
 	register unsigned int __rc;					\
 									\
+	lrsc_backoff_guard(p);						\
 	__asm__ __volatile__ (						\
 		prepend							\
 		"0:	lr" lr_sfx " %0, %2\n"				\
