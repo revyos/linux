@@ -13,6 +13,7 @@
 #include <asm/hwcap.h>
 #include <asm/insn-def.h>
 #include <asm/cpufeature-macros.h>
+#include <asm/errata_list.h>
 
 #define __arch_xchg_masked(sc_sfx, swap_sfx, prepend, sc_append,		\
 			   swap_append, r, p, n)				\
@@ -35,6 +36,7 @@
 		ulong __retx;							\
 		ulong __rc;							\
 										\
+		lrsc_backoff_guard(__ptr32b);					\
 		__asm__ __volatile__ (						\
 		       prepend							\
 		       "0:	lr.w %0, %2\n"					\
@@ -152,6 +154,7 @@
 		ulong __retx;							\
 		ulong __rc;							\
 										\
+		lrsc_backoff_guard(__ptr32b);					\
 		__asm__ __volatile__ (						\
 			sc_prepend							\
 			"0:	lr.w %0, %2\n"					\
@@ -191,6 +194,7 @@
 	} else {							\
 		register unsigned int __rc;				\
 									\
+		lrsc_backoff_guard(p);					\
 		__asm__ __volatile__ (					\
 			sc_prepend					\
 			"0:	lr" lr_sfx " %0, %2\n"			\
