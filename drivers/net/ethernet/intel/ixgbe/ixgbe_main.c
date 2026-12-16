@@ -7983,13 +7983,17 @@ static void ixgbe_reset_subtask(struct ixgbe_adapter *adapter)
 static bool ixgbe_check_fw_error(struct ixgbe_adapter *adapter)
 {
 	struct ixgbe_hw *hw = &adapter->hw;
+	bool check_fw_val;
 	u32 fwsm;
 
 	/* read fwsm.ext_err_ind register and log errors */
 	fwsm = IXGBE_READ_REG(hw, IXGBE_FWSM(hw));
 
+	/* The X520-T2 has no manageability firmware to set FW_VAL. */
+	check_fw_val = hw->device_id != IXGBE_DEV_ID_82599_T3_LOM;
+
 	if (fwsm & IXGBE_FWSM_EXT_ERR_IND_MASK ||
-	    !(fwsm & IXGBE_FWSM_FW_VAL_BIT))
+	    (check_fw_val && !(fwsm & IXGBE_FWSM_FW_VAL_BIT)))
 		e_dev_warn("Warning firmware error detected FWSM: 0x%08X\n",
 			   fwsm);
 
