@@ -21594,6 +21594,7 @@ M:	Chen Wang <unicorn_wang@outlook.com>
 M:	Inochi Amaoto <inochiama@outlook.com>
 T:	git https://github.com/sophgo/linux.git
 S:	Maintained
+F:	drivers/clocksource/timer-sg2042.c
 N:	sophgo
 K:	sophgo
 
