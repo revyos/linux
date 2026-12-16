@@ -20104,6 +20104,7 @@ M:	Chen Wang <unicorn_wang@outlook.com>
 S:	Maintained
 F:	arch/riscv/boot/dts/sophgo/
 F:	Documentation/devicetree/bindings/riscv/sophgo.yaml
+F:	drivers/clocksource/timer-sg2042.c
 
 SOUND
 M:	Jaroslav Kysela <perex@perex.cz>
