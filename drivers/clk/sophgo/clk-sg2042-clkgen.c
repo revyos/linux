@@ -809,8 +809,6 @@ static const struct sg2042_gate_clock sg2042_gate_clks_level_2[] = {
 		       R_CLKENREG1, 12),
 };
 
-static DEFINE_SPINLOCK(sg2042_clk_lock);
-
 /* Static parent_hws entries refer to divider templates. */
 static struct clk_hw *sg2042_div_hw(struct sg2042_clk_data *data, const struct clk_hw *hw)
 {
@@ -856,7 +854,7 @@ static int sg2042_clk_register_divs(struct device *dev,
 		}
 
 		div->reg = clk_data->iobase + div->offset_ctrl;
-		div->lock = &sg2042_clk_lock;
+		div->lock = &clk_data->lock;
 
 		hw = &div->hw;
 		ret = devm_clk_hw_register(dev, hw);
@@ -902,7 +900,7 @@ static int sg2042_clk_register_gates(struct device *dev,
 			 clk_data->iobase + gate->offset_enable,
 			 gate->bit_idx,
 			 0,
-			 &sg2042_clk_lock);
+			 &clk_data->lock);
 		if (IS_ERR(hw)) {
 			pr_err("failed to register clock %s\n", gate->hw.init->name);
 			ret = PTR_ERR(hw);
@@ -934,7 +932,7 @@ static int sg2042_clk_register_gates_fw(struct device *dev,
 			 clk_data->iobase + gate->offset_enable,
 			 gate->bit_idx,
 			 0,
-			 &sg2042_clk_lock);
+			 &clk_data->lock);
 		if (IS_ERR(hw)) {
 			pr_err("failed to register clock %s\n", gate->hw.init->name);
 			ret = PTR_ERR(hw);
@@ -1015,7 +1013,7 @@ static int sg2042_clk_register_muxs(struct device *dev,
 			 BIT(mux->width) - 1,
 			 flags & CLK_MUX_READ_ONLY,
 			 sg2042_mux_table,
-			 &sg2042_clk_lock);
+			 &clk_data->lock);
 		if (IS_ERR(hw)) {
 			pr_err("failed to register clock %s\n", mux->hw.init->name);
 			ret = PTR_ERR(hw);
@@ -1062,6 +1060,7 @@ static int sg2042_init_clkdata(struct platform_device *pdev,
 	if (WARN_ON(IS_ERR(clk_data->iobase)))
 		return PTR_ERR(clk_data->iobase);
 
+	spin_lock_init(&clk_data->lock);
 	clk_data->onecell_data.num = num_clks;
 
 	*pp_clk_data = clk_data;
