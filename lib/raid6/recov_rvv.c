@@ -76,7 +76,7 @@ static void __raid6_2data_recov_rvv(int bytes, u8 *p, u8 *q, u8 *dp,
 			      [qm1]"r"(qmul + 16),
 			      [pm0]"r"(pbmul),
 			      [pm1]"r"(pbmul + 16)
-			      :);
+			      : "memory");
 
 		bytes -= 16;
 		p += 16;
@@ -133,7 +133,7 @@ static void __raid6_datap_recov_rvv(int bytes, u8 *p, u8 *q,
 			      [dq]"r"(dq),
 			      [qm0]"r"(qmul),
 			      [qm1]"r"(qmul + 16)
-			      :);
+			      : "memory");
 
 		bytes -= 16;
 		p += 16;
