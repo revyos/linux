@@ -15,5 +15,6 @@ endif
 obj-$(CONFIG_ERRATA_ANDES) += andes/
 obj-$(CONFIG_ERRATA_MIPS) += mips/
 obj-$(CONFIG_ERRATA_SIFIVE) += sifive/
+obj-$(CONFIG_ERRATA_SPACEMIT) += spacemit/
 obj-$(CONFIG_ERRATA_THEAD) += thead/
 obj-$(CONFIG_ERRATA_PICOHEART) += picoheart/
