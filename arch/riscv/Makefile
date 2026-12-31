@@ -115,7 +115,9 @@ KBUILD_CFLAGS += $(call as-option,-Wa$(comma)-mno-arch-attr)
 KBUILD_AFLAGS += $(call as-option,-Wa$(comma)-mno-arch-attr)
 
 KBUILD_CFLAGS_MODULE += $(call cc-option,-mno-relax)
-KBUILD_AFLAGS_MODULE += $(call as-option,-Wa$(comma)-mno-relax)
+# Clang's integrated assembler rejects -Wa,-mno-relax, GCC before 12 does not
+# pass -mno-relax to the assembler.
+KBUILD_AFLAGS_MODULE += $(call as-option,-Wa$(comma)-mno-relax,-mno-relax)
 
 # GCC versions that support the "-mstrict-align" option default to allowing
 # unaligned accesses.  While unaligned accesses are explicitly allowed in the
